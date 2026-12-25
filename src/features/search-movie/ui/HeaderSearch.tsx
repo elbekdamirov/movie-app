@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { HiArrowRight, HiOutlineMagnifyingGlass, HiXMark } from "react-icons/hi2";
+import { HiOutlineMagnifyingGlass, HiXMark } from "react-icons/hi2";
 import { createImageUrl, createUserImageUrl, getReleaseYear } from "@/shared/utils";
 import useDebounce from "@/shared/hooks/useDebounce";
 import type { SearchResult } from "../api/fetchApi";
@@ -17,7 +17,7 @@ const SearchPreview = ({ result }: { result: SearchResult }) => {
   const image = person ? createUserImageUrl(result.profile_path) : createImageUrl(result.poster_path, "w92");
   const label = person
     ? t(`people.department.${result.known_for_department}`, { defaultValue: result.known_for_department || t("search.people") })
-    : [t(result.media_type === "tv" ? "media.series" : "media.movie"), getReleaseYear(result.release_date)].filter(Boolean).join(" · ");
+    : [t(result.media_type === "tv" ? "media.series" : "media.movie"), getReleaseYear(result.release_date)].filter(Boolean).join(", ");
 
   return (
     <>
@@ -96,6 +96,17 @@ export const HeaderSearch = () => {
   }, [expanded]);
 
   useEffect(() => {
+    const openWithSlash = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, select, [role=dialog], dialog")) return;
+      event.preventDefault();
+      setExpanded(true);
+    };
+    document.addEventListener("keydown", openWithSlash);
+    return () => document.removeEventListener("keydown", openWithSlash);
+  }, []);
+
+  useEffect(() => {
     if (highlight >= 0) list.current?.children[highlight]?.scrollIntoView({ block: "nearest" });
   }, [highlight]);
 
@@ -150,6 +161,7 @@ export const HeaderSearch = () => {
         }}
       >
         <HiOutlineMagnifyingGlass aria-hidden="true" />
+        <span>{t("search.headerPlaceholder")}</span>
       </button>
 
       {expanded && (
@@ -231,7 +243,6 @@ export const HeaderSearch = () => {
                     }}
                   >
                     <SearchPreview result={result} />
-                    <HiArrowRight className="header-search-result-arrow" aria-hidden="true" />
                   </li>
                 ))}
               </ul>
@@ -239,7 +250,7 @@ export const HeaderSearch = () => {
                 changed.current = false;
                 close();
               }}>
-                {t("search.viewAll")} <HiArrowRight aria-hidden="true" />
+                {t("search.viewAll")}
               </Link>
             </div>
           )}

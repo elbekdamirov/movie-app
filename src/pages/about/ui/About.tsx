@@ -6,7 +6,7 @@ export const About = () => {
   return (
     <section className="container page-section">
       <h1 className="page-title">{t("about.title")}</h1>
-      <div className="mt-6 flex max-w-xl items-center gap-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="mt-4 flex max-w-xl items-center gap-5">
         <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">
           <img className="w-12" src="https://upload.wikimedia.org/wikipedia/commons/8/89/Tmdb.new.logo.svg" alt="TMDB" />
         </a>

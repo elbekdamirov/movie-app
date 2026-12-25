@@ -2,19 +2,20 @@ import type { EpisodeSelection, PlaybackPosition } from "@/entities/movie/model/
 
 export const playerOrigin = "https://cinesrc.st";
 
+/** Every option here is described at https://cinesrc.st/docs */
 export const getEmbedUrl = (id: number, { episode, position }: PlaybackPosition) => {
-  const type = episode ? "tv" : "movie";
   const params = new URLSearchParams();
   if (episode) {
     params.set("s", String(episode.season));
     params.set("e", String(episode.episode));
   }
   params.set("color", "#C61F1F");
+  params.set("back", "close");
   if (position > 0) {
     params.set("t", String(position));
     params.set("continueprompt", "false");
   }
-  return `${playerOrigin}/embed/${type}/${id}?${params}`;
+  return `${playerOrigin}/embed/${episode ? "tv" : "movie"}/${id}?${params}`;
 };
 
 type PlaybackSample = PlaybackPosition & { duration?: number };

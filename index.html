@@ -2,13 +2,34 @@
 <html class="dark" lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>MovieTime: movies and TV shows</title>
+    <meta name="description" content="Browse movies and TV shows, watch trailers, and keep a list of what to see next." />
+    <meta name="theme-color" content="#101013" />
     <link rel="icon" type="image/svg+xml" href="/src/shared/assets/logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Explore movies and TV shows, find trailers, and save your favorite titles." />
-    <title>Movie App · Movies &amp; TV Shows</title>
+    <link rel="preconnect" href="https://api.themoviedb.org" crossorigin />
+    <link rel="preconnect" href="https://image.tmdb.org" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2" />
+    <script>
+      // Set the theme before first paint and fetch the visitor's language alongside the app.
+      (function () {
+        var theme, saved;
+        try { theme = localStorage.getItem("theme"); saved = localStorage.getItem("i18nextLng"); } catch (e) {}
+        if (theme === "light") document.documentElement.classList.remove("dark");
+        if ([11, 0, 1].indexOf(new Date().getMonth()) >= 0) document.documentElement.classList.add("winter");
+        var language = (saved || navigator.language || "en").slice(0, 2);
+        ["en"].concat(language === "ru" || language === "uz" ? language : []).forEach(function (code) {
+          var link = document.createElement("link");
+          link.rel = "preload"; link.as = "fetch"; link.crossOrigin = "anonymous";
+          link.href = "/locales/" + code + "/translation.json";
+          document.head.appendChild(link);
+        });
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="app-loading"><svg class="logo-mark logo-mark--beating" width="78" height="51" fill="#c61f1f" viewBox="0 0 55 36" aria-hidden="true"><path d="M0 7.45c0-.63.33-1.22.88-1.54l7.21-4.29c1.2-.71 2.73.15 2.73 1.55v29.66c0 1.4-1.53 2.26-2.73 1.55L.88 30.1A1.8 1.8 0 0 1 0 28.55z"></path><path d="M15.33 7.62c0-.72.43-1.38 1.1-1.66l11.72-4.91a1.81 1.81 0 0 1 2.51 1.66v30.58c0 1.29-1.32 2.16-2.51 1.66l-11.72-4.92a1.8 1.8 0 0 1-1.1-1.65z"></path><path d="M35.16 7.74c0-.78.51-1.47 1.25-1.71L52.64.76A1.8 1.8 0 0 1 55 2.48v31.04a1.8 1.8 0 0 1-2.36 1.72L36.41 29.98a1.8 1.8 0 0 1-1.25-1.72z"></path></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

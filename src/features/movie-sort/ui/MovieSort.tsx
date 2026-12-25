@@ -46,7 +46,7 @@ export const MovieSort = memo(({ type = "movie" }: { type?: MediaType }) => {
       placeholder={label}
       value={searchParams.get("sort_by") || undefined}
       onChange={handleChange}
-      allowClear
+      onClear={() => handleChange()}
       options={options.map(([value, key]) => ({ value, label: t(`movieSort.options.${key}`) }))}
     />
   );

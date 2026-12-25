@@ -1,15 +1,98 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { HiOutlineTrophy, HiArrowUpRight } from "react-icons/hi2";
+import { HiArrowUpRight } from "react-icons/hi2";
 import {
-  getAwardCategoryKey, getAwardPersonPath, getAwardTitlePath,
-  useEmmyHistory, useOscarHistory, type AwardCeremony, type AwardCeremonyType,
+  getAwardCategoryKey, getAwardPersonPath, getAwardTitlePath, isLeadAward,
+  useAwardPicture, useEmmyHistory, useOscarHistory,
+  type AwardCeremony, type AwardCeremonyType, type AwardWinner,
 } from "@/entities/award";
-import { AppSelect, FilterTabs, StatusMessage } from "@/shared/ui";
+import { AppSelect, FilterTabs, LogoMark, StatusMessage } from "@/shared/ui";
+import { useInView } from "@/shared/hooks/useInView";
+import { createImageSrcSet, createImageUrl } from "@/shared/utils";
 
 type CeremonyFilter = "all" | AwardCeremonyType;
 const getYears = (ceremonies: AwardCeremony[]) =>
   [...new Set(ceremonies.map(({ year }) => year))].sort((a, b) => b - a);
+
+const AwardCategory = ({ winner }: { winner: AwardWinner }) => {
+  const { t } = useTranslation();
+  const category = t(`awards.categories.${getAwardCategoryKey(winner)}`, { defaultValue: winner.category });
+  return (
+    <p className="award-category">
+      {winner.source
+        ? <a className="award-category-link" href={winner.source} target="_blank" rel="noreferrer">{category}</a>
+        : category}
+    </p>
+  );
+};
+
+const AwardPeople = ({ winner, className }: { winner: AwardWinner; className: string }) => !!winner.people?.length && (
+  <div className={`award-people ${className}`}>
+    {winner.people.map((person, place, people) => (
+      <span key={`${person.name}/${place}`}>
+        <Link className="award-category-link" to={getAwardPersonPath(person)}>{person.name}</Link>
+        {place < people.length - 1 ? "," : ""}
+      </span>
+    ))}
+  </div>
+);
+
+/** Shows the person when one person won, and the poster when the title or a team did, or the other when that is missing. */
+const AwardCard = ({ winner, year }: { winner: AwardWinner; year: number }) => {
+  const { ref, inView } = useInView<HTMLLIElement>("300px");
+  const { title, people = [] } = winner;
+  const titleFirst = !!title && people.length !== 1;
+  const person = people[0] && { ...people[0], type: "person" as const, year };
+  const film = title && { ...title, year };
+  const main = useAwardPicture(titleFirst ? film : person, inView);
+  const noPicture = main.isError || (main.isSuccess && !main.data.picture);
+  const spare = useAwardPicture(titleFirst ? person : film, inView && noPicture);
+  const image = main.data?.picture ?? spare.data?.picture;
+  const path = titleFirst ? getAwardTitlePath(title) : people[0] && getAwardPersonPath(people[0]);
+  const picture = image
+    ? <img src={createImageUrl(image, "w185")} alt="" loading="lazy" decoding="async" />
+    : <LogoMark />;
+
+  return (
+    <li ref={ref} className="award-card">
+      {/* The name beside it is the same link, so keyboards and screen readers skip this one. */}
+      {path ? <Link to={path} className="award-picture" tabIndex={-1} aria-hidden="true">{picture}</Link> : <div className="award-picture">{picture}</div>}
+      <div className="award-copy">
+        <AwardCategory winner={winner} />
+        {titleFirst && <Link className="award-winner" to={getAwardTitlePath(title)}>{title.name}</Link>}
+        <AwardPeople winner={winner} className={titleFirst ? "muted text-sm" : "font-semibold"} />
+        {title && !titleFirst && <Link className="award-title muted" to={getAwardTitlePath(title)}>{title.name}</Link>}
+      </div>
+    </li>
+  );
+};
+
+const LeadAward = ({ winner, year }: { winner: AwardWinner; year: number }) => {
+  const title = winner.title!;
+  const { data } = useAwardPicture({ ...title, year });
+  return (
+    <div className="award-lead on-dark">
+      {data?.backdrop && <img src={createImageUrl(data.backdrop, "w1280")} srcSet={createImageSrcSet(data.backdrop, [780, 1280])} sizes="(max-width: 1320px) 100vw, 1232px" alt="" />}
+      <div>
+        <AwardCategory winner={winner} />
+        <Link className="award-winner" to={getAwardTitlePath(title)}>{title.name}</Link>
+        <AwardPeople winner={winner} className="mt-2" />
+      </div>
+    </div>
+  );
+};
+
+const CeremonyWinners = ({ ceremony: { year, winners } }: { ceremony: AwardCeremony }) => {
+  const lead = winners.find(isLeadAward);
+  return <>
+    {lead && <LeadAward key={`${lead.category}/${year}`} winner={lead} year={year} />}
+    <ul className="award-grid">
+      {winners.map((winner, index) => winner !== lead && (
+        <AwardCard key={`${year}/${winner.category}/${index}`} winner={winner} year={year} />
+      ))}
+    </ul>
+  </>;
+};
 
 export const Awards = () => {
   const { t } = useTranslation();
@@ -45,10 +128,9 @@ export const Awards = () => {
 
   return (
     <div className="container page-section">
-      <div className="search-panel">
-        <HiOutlineTrophy className="size-8 text-py" aria-hidden="true" />
+      <div>
         <h1 className="page-title">{t("awards.title")}</h1>
-        <p className="muted">{t("awards.description")}</p>
+        <p className="muted mt-2">{t("awards.description")}</p>
         <div className="awards-controls">
           <FilterTabs<CeremonyFilter>
             label={t("awards.filterLabel")}
@@ -60,8 +142,8 @@ export const Awards = () => {
             ]}
             onChange={changeFilter}
           />
-          <div>
-            <label htmlFor="award-year" className="muted block text-xs font-semibold">{t("awards.year")}</label>
+          <div className="flex items-center gap-2">
+            <label htmlFor="award-year" className="muted">{t("awards.year")}</label>
             <AppSelect<number>
               id="award-year"
               aria-label={t("awards.year")}
@@ -69,15 +151,13 @@ export const Awards = () => {
               value={year}
               options={years.map((value) => ({ value, label: String(value) }))}
               onChange={(value) => update(filter, value)}
-              showSearch
-              optionFilterProp="label"
               disabled={!years.length}
             />
           </div>
         </div>
       </div>
 
-      {isPending && <StatusMessage message={t("catalog.loading")} />}
+      {isPending && <StatusMessage message={t("catalog.loading")} loading />}
       {isError && <StatusMessage message={t("awards.loadError")} onRetry={() => {
         if (oscars.isError) void oscars.refetch();
         if (emmys.isError) void emmys.refetch();
@@ -92,41 +172,7 @@ export const Awards = () => {
             </a>
           </div>
 
-          <ul className="awards-list">
-            {ceremony.winners.map((winner, index) => {
-              const category = t(`awards.categories.${getAwardCategoryKey(winner)}`, { defaultValue: winner.category });
-              const people = winner.people ?? [];
-              const titleFirst = !!winner.title && people.length !== 1;
-              const title = winner.title && (
-                <Link className={titleFirst ? "award-winner" : "award-title muted"} to={getAwardTitlePath(winner.title)}>
-                  {winner.title.name}
-                </Link>
-              );
-              return (
-                <li key={`${winner.category}/${index}`} className="award-row">
-                  <div className="muted text-sm">
-                    {winner.source
-                      ? <a className="award-category-link" href={winner.source} target="_blank" rel="noreferrer">{category}</a>
-                      : category}
-                  </div>
-                  <div>
-                    {titleFirst && title}
-                    {people.length > 0 && (
-                      <div className={titleFirst ? "award-people muted text-sm" : "award-people font-semibold"}>
-                        {people.map((person, place) => (
-                          <span key={`${person.name}/${place}`}>
-                            <Link className="award-category-link" to={getAwardPersonPath(person)}>{person.name}</Link>
-                            {place < people.length - 1 ? "," : ""}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {!titleFirst && title}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <CeremonyWinners ceremony={ceremony} />
         </section>
       ))}
     </div>

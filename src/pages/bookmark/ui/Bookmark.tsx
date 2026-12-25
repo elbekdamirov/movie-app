@@ -12,7 +12,7 @@ export const MyList = memo(() => {
 
   return (
     <div className="page-section library-page">
-      <div className="container library-heading">
+      <div className="container">
         <h1 className="page-title">{t("header.nav.myList")}</h1>
       </div>
       <ContinueWatching showEmpty />

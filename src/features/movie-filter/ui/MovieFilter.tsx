@@ -1,4 +1,4 @@
-import { AppSelect } from "@/shared/ui";
+import { FilterTabs } from "@/shared/ui";
 import { memo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMovie, type MediaType } from "@/entities/movie";
@@ -9,9 +9,8 @@ export const MovieFilter = memo(({ type = "movie" }: { type?: MediaType }) => {
   const { getGenres } = useMovie();
   const { data } = getGenres(type);
   const { t } = useTranslation();
-  const label = t("FilterGenre");
 
-  const handleChange = (value?: string) => {
+  const handleChange = (value: string) => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set("with_genres", value);
     else next.delete("with_genres");
@@ -20,17 +19,19 @@ export const MovieFilter = memo(({ type = "movie" }: { type?: MediaType }) => {
   };
 
   return (
-    <AppSelect
-      aria-label={label}
-      className="catalog-select col-span-2"
-      placeholder={label}
-      value={searchParams.get("with_genres") || undefined}
-      onChange={handleChange}
-      allowClear
-      options={data?.genres.map((genre) => ({
-        value: String(genre.id),
-        label: t(`genres.${genre.id}`, { defaultValue: genre.name }),
-      }))}
-    />
+    <div className="genre-tabs">
+      <FilterTabs
+        label={t("FilterGenre")}
+        value={searchParams.get("with_genres") ?? ""}
+        onChange={handleChange}
+        options={[
+          { value: "", label: t("All") },
+          ...(data?.genres ?? []).map((genre) => ({
+            value: String(genre.id),
+            label: t(`genres.${genre.id}`, { defaultValue: genre.name }),
+          })),
+        ]}
+      />
+    </div>
   );
 });

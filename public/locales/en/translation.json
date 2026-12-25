@@ -14,7 +14,8 @@
       "navigation": "Main navigation",
       "language": "Language",
       "account": "Account",
-      "awards": "Awards"
+      "awards": "Awards",
+      "backToTop": "Back to top"
     }
   },
   "footer": {
@@ -76,7 +77,8 @@
     }
   },
   "movie_year_sort": {
-    "title": "Filter by year range"
+    "title": "Filter by year range",
+    "any": "Any year"
   },
   "FilterGenre": "Filter by genre",
   "All": "All",
@@ -134,7 +136,8 @@
     "upcoming": "Upcoming movies",
     "previousTitles": "Previous titles in {{title}}",
     "nextTitles": "Next titles in {{title}}",
-    "noTitles": "No movies to display."
+    "noTitles": "No movies to display.",
+    "manyResults": "More than {{number}} titles"
   },
   "media": {
     "series": "TV show",
@@ -167,7 +170,7 @@
     "seasonShort": "S{{number}}",
     "episodeShort": "E{{number}}",
     "episodeRatings": "Ratings by Episode",
-    "episodeRatingsSource": "TMDB ratings out of 10",
+    "episodeRatingsSource": "TMDB ratings out of 10. Choose a score to watch that episode.",
     "episodeRatingsError": "Some season ratings couldn’t be loaded.",
     "episodeScore": "{{rating}} out of 10",
     "unratedEpisode": "Unrated",
@@ -191,7 +194,9 @@
     "readLess": "Read less",
     "moreLikeThis": "More like this",
     "parentsGuide": "Parents Guide",
-    "ageRating": "Age rating"
+    "ageRating": "Age rating",
+    "episodeRatingsImdb": "IMDb ratings out of 10. Choose a score to watch that episode.",
+    "allEpisodes": "Show all {{number}} episodes"
   },
   "auth": {
     "title": "Sign in",
@@ -250,5 +255,80 @@
     },
     "year": "Award year",
     "loadError": "Couldn’t load the awards archive."
+  },
+  "pagination": {
+    "limit": "This is the last page we can show for this list. Choose a genre or year to see other titles."
+  },
+  "galleryView": {
+    "open": "Open image {{number}}",
+    "close": "Close gallery",
+    "previous": "Previous image",
+    "next": "Next image"
+  },
+  "notFound": {
+    "title": "This page doesn’t exist",
+    "text": "The link may be old or mistyped. Search for a title, or start from the home page.",
+    "home": "Go to home page"
+  },
+  "home": {
+    "top10": "Top 10 this week",
+    "christmas": "Christmas movies",
+    "because": "Because you picked {{title}}",
+    "onAir": "New episodes this week",
+    "topRatedTv": "Top rated TV shows",
+    "people": "Popular people",
+    "genres": "Browse by genre",
+    "surprise": "Surprise me",
+    "classics": "Favorites from the 80s and 90s",
+    "korean": "Korean dramas",
+    "anime": "Anime",
+    "seeAll": "See all"
+  },
+  "hero": {
+    "pause": "Pause slideshow",
+    "play": "Play slideshow",
+    "show": "Show {{title}}"
+  },
+  "detail": {
+    "directedBy": "Director",
+    "createdBy": "Created by",
+    "starring": "Starring",
+    "share": "Share",
+    "copied": "Link copied",
+    "aboutMovie": "About this movie",
+    "aboutSeries": "About this show",
+    "whereToWatch": "Where to watch",
+    "stream": "Stream",
+    "free": "Free",
+    "rent": "Rent",
+    "buy": "Buy",
+    "noProviders": "No services are listed for {{country}}.",
+    "justwatch": "{{country}}. Availability data from JustWatch.",
+    "release": "Release date",
+    "firstAired": "First aired",
+    "revenue": "Box office",
+    "people": "Cast, crew and reviews",
+    "watchEpisode": "Watch {{episode}}",
+    "resumeAt": "Resume at {{time}}",
+    "resumeEpisode": "Resume {{episode}}",
+    "jump": "On this page",
+    "playNow": "Play {{title}}",
+    "links": "More information",
+    "closeTrailer": "Close trailer",
+    "startOver": "Start over"
+  },
+  "winter": {
+    "waiting": "New Year {{year}} is on its way",
+    "happy": "Happy New Year {{year}}!",
+    "cozy": "Snow outside, movies inside",
+    "hint": "Press the tree to set off fireworks.",
+    "fireworks": "Set off fireworks",
+    "stopSnow": "Stop the snow",
+    "startSnow": "Let it snow",
+    "days_one": "day",
+    "days_other": "days",
+    "hours": "hours",
+    "minutes": "min",
+    "seconds": "sec"
   }
 }

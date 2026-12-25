@@ -65,6 +65,10 @@ const categoryLabels: Record<string, string> = {
 export const getAwardCategoryKey = (winner: AwardWinner) =>
   winner.labelKey ?? categoryLabels[winner.category.toLowerCase()] ?? winner.category;
 
+/** The award a ceremony is remembered for, under the names it has had over the years. */
+export const isLeadAward = ({ category, title }: AwardWinner) =>
+  !!title && /^(best |outstanding )?((motion )?picture( of the year|, production)?|production|drama(tic)? series(-.+)?|series - drama)$/i.test(category);
+
 const getAwardSearchPath = (name: string, type: MediaType | "person") =>
   `/search?${new URLSearchParams({ q: name, type })}`;
 

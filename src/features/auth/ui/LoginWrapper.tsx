@@ -4,7 +4,7 @@ import { jwtDecode, type JwtPayload } from "jwt-decode";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { HiOutlineBookmark } from "react-icons/hi2";
+import { LogoMark } from "@/shared/ui";
 import type { AppDispatch, RootState } from "@/app/store";
 import { setUser, type UserProfile } from "../model/authSlice";
 
@@ -32,7 +32,7 @@ export const LoginWrapper = memo(({ scriptStatus }: { scriptStatus: LoginStatus 
   return (
     <section className="container login-page">
       <div className="login-card">
-        <div className="login-icon"><HiOutlineBookmark aria-hidden="true" /></div>
+        <LogoMark />
         <h1>{t(user ? "auth.account" : "auth.title")}</h1>
         <p className="muted mt-3">
           {user

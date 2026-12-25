@@ -35,10 +35,10 @@ export const MovieFilterYear = memo(() => {
     <AppSelect
       aria-label={label}
       className="catalog-select"
-      placeholder={label}
+      placeholder={t("movie_year_sort.any")}
       value={selected}
       onChange={handleChange}
-      allowClear
+      onClear={() => handleChange()}
       options={options}
     />
   );

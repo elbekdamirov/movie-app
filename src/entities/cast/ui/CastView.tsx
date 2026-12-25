@@ -22,7 +22,7 @@ export const CastView: FC<Props> = memo(({ id, type, mediaType }) => {
     return (
       <div className="container flex gap-3 overflow-hidden pt-5" aria-busy="true">
         {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className="credit-card h-52 shrink-0 bg-black/5 dark:bg-white/5 motion-safe:animate-pulse" />
+          <div key={index} className="credit-card h-44 rounded-md bg-[var(--raised)] motion-safe:animate-pulse" />
         ))}
       </div>
     );
@@ -34,10 +34,10 @@ export const CastView: FC<Props> = memo(({ id, type, mediaType }) => {
     <div className="container horizontal-scroll flex gap-3 pt-5 pb-3" tabIndex={0} role="group" aria-label={t(type === "cast" ? "media.cast" : "media.crew")}>
       {credits.map((person) => (
         <Link to={`/crew/${person.id}`} className="credit-card" key={person.credit_id}>
-          <img src={createUserImageUrl(person.profile_path)} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover" />
-          <div className="p-3">
-            <h3 className="text-sm font-semibold">{person.name}</h3>
-            <p className="muted text-xs">{type === "cast" ? person.character : person.job}</p>
+          <img src={createUserImageUrl(person.profile_path)} alt="" loading="lazy" decoding="async" />
+          <div className="pt-1.5">
+            <h3 className="font-semibold leading-tight">{person.name}</h3>
+            <p className="muted text-sm">{type === "cast" ? person.character : person.job}</p>
           </div>
         </Link>
       ))}

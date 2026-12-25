@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { HiArrowLeft } from "react-icons/hi2";
 import { useDispatch, useStore } from "react-redux";
 import type { AppDispatch, RootState } from "@/app/store";
 import { getMediaPath, useSeason, type ISeason } from "@/entities/movie";
@@ -7,18 +9,11 @@ import {
   finishWatching, isEpisodeSelection, saveWatchProgress,
   type EpisodeSelection, type PlaybackPosition, type WatchMedia,
 } from "@/entities/movie/model/watchProgressSlice";
-import { StatusMessage } from "@/shared/ui";
+import { MovieLoading, StatusMessage } from "@/shared/ui";
+import { createImageUrl } from "@/shared/utils";
 import { createPlaybackTracker, getEmbedUrl, playerOrigin } from "../model/playbackProgress";
-import { usePlayerFullscreen } from "../model/usePlayerFullscreen";
-import { EpisodeChooser } from "./EpisodeChooser";
 
-interface FrameProps {
-  media: WatchMedia;
-  playback: PlaybackPosition;
-  onEpisodeChange?: (selection: EpisodeSelection, internal: boolean) => void;
-  controlsVisible?: boolean;
-  onRevealControls?: () => void;
-}
+type FrameStatus = "loading" | "ready" | "error";
 
 interface PlayerMessage {
   type?: string;
@@ -28,14 +23,22 @@ interface PlayerMessage {
   internalNavigation?: unknown;
 }
 
-const PlayerFrame = ({ media, playback, onEpisodeChange, controlsVisible, onRevealControls }: FrameProps) => {
+interface FrameProps {
+  media: WatchMedia;
+  playback: PlaybackPosition;
+  status: FrameStatus;
+  onStatus: (status: FrameStatus) => void;
+  onClose: () => void;
+  onEpisodeChange?: (selection: EpisodeSelection, internal: boolean) => void;
+}
+
+const PlayerFrame = ({
+  media, playback, status, onStatus, onClose, onEpisodeChange,
+}: FrameProps) => {
   const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
-  const iframe = useRef<HTMLIFrameElement>(null);
-  const lastTap = useRef<{ side: "left" | "right"; at: number } | null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(() => ({ src: getEmbedUrl(media.id, playback), number: 0 }));
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [seekNotice, setSeekNotice] = useState<string>();
   const [tracker] = useState(() => createPlaybackTracker(
     playback,
     (sample) => dispatch(saveWatchProgress({ ...media, ...sample })),
@@ -44,28 +47,48 @@ const PlayerFrame = ({ media, playback, onEpisodeChange, controlsVisible, onReve
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<unknown>) => {
-      const frame = iframe.current?.contentWindow;
-      if (!frame || event.origin !== playerOrigin || event.source !== frame) return;
+      const source = frame.current?.contentWindow;
+      if (!source || event.origin !== playerOrigin || event.source !== source) return;
       if (!event.data || typeof event.data !== "object") return;
       const message = event.data as PlayerMessage;
 
-      if (message.type === "cinesrc:ready" || message.type === "cinesrc:play") setStatus("ready");
-      if (message.type === "cinesrc:error") setStatus("error");
-      if (message.type === "cinesrc:play") tracker.play();
-      if (message.type === "cinesrc:pause") tracker.flush();
-      if (message.type === "cinesrc:ended") tracker.end();
-      if (message.type === "cinesrc:timeupdate" || message.type === "cinesrc:seeked") {
-        tracker.update(message.currentTime, message.duration, message.type === "cinesrc:seeked");
-      }
-      if (onEpisodeChange && message.type === "cinesrc:nextepisode" && isEpisodeSelection(message)) {
-        const { season, episode, source, internalNavigation } = message;
-        tracker.switchEpisode({ season, episode }, source === "auto" || source === "up-next");
-        onEpisodeChange({ season, episode }, internalNavigation === true);
+      switch (message.type) {
+        case "cinesrc:ready":
+        case "cinesrc:loadedmetadata":
+          onStatus("ready");
+          break;
+        case "cinesrc:play":
+          tracker.play();
+          onStatus("ready");
+          break;
+        case "cinesrc:pause":
+          tracker.flush();
+          break;
+        case "cinesrc:timeupdate":
+        case "cinesrc:seeked":
+          tracker.update(message.currentTime, message.duration, message.type === "cinesrc:seeked");
+          break;
+        case "cinesrc:nextepisode":
+          if (onEpisodeChange && isEpisodeSelection(message)) {
+            const { season, episode, source: trigger, internalNavigation } = message;
+            tracker.switchEpisode({ season, episode }, trigger === "auto" || trigger === "up-next");
+            onEpisodeChange({ season, episode }, internalNavigation === true);
+          }
+          break;
+        case "cinesrc:ended":
+          tracker.end();
+          break;
+        case "cinesrc:close":
+          onClose();
+          break;
+        case "cinesrc:error":
+          onStatus("error");
+          break;
       }
     };
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [onEpisodeChange, tracker]);
+  }, [onClose, onEpisodeChange, onStatus, tracker]);
 
   useEffect(() => {
     const saveIfHidden = () => {
@@ -82,75 +105,134 @@ const PlayerFrame = ({ media, playback, onEpisodeChange, controlsVisible, onReve
 
   useEffect(() => {
     if (status !== "loading") return;
-    const timer = window.setTimeout(() => setStatus("error"), 20000);
+    const timer = window.setTimeout(() => onStatus("error"), 25000);
     return () => window.clearTimeout(timer);
-  }, [attempt, status]);
+  }, [attempt, onStatus, status]);
 
-  useEffect(() => {
-    if (!seekNotice) return;
-    const timer = window.setTimeout(() => setSeekNotice(undefined), 800);
-    return () => window.clearTimeout(timer);
-  }, [seekNotice]);
-
-  const handleSideTap = (side: "left" | "right") => {
-    onRevealControls?.();
-    const now = Date.now();
-    if (lastTap.current?.side !== side || now - lastTap.current.at > 350) {
-      lastTap.current = { side, at: now };
-      return;
-    }
-    lastTap.current = null;
-    const cursor = tracker.cursor();
-    const next = Math.max(0, Math.min(cursor.duration ?? Number.POSITIVE_INFINITY, cursor.position + (side === "left" ? -10 : 10)));
-    iframe.current?.contentWindow?.postMessage({ type: "cinesrc:command", command: "seek", args: [next] }, playerOrigin);
-    setSeekNotice(side === "left" ? "−10s" : "+10s");
-  };
+  if (status === "error") {
+    return (
+      <StatusMessage
+        message={t("media.playbackError")}
+        onRetry={() => {
+          setAttempt((current) => ({ src: getEmbedUrl(media.id, tracker.cursor()), number: current.number + 1 }));
+          onStatus("loading");
+        }}
+      />
+    );
+  }
 
   return (
-    <div className={`player-frame${controlsVisible === false ? " player-frame--controls-hidden" : ""}`}>
-      {status === "error" ? (
-        <StatusMessage
-          message={t("media.playbackError")}
-          onRetry={() => {
-            setAttempt((current) => ({ src: getEmbedUrl(media.id, tracker.cursor()), number: current.number + 1 }));
-            setStatus("loading");
-          }}
-        />
-      ) : (
-        <>
-          <iframe
-            ref={iframe}
-            key={attempt.number}
-            className="cinesrc-player size-full border-0"
-            title={media.title}
-            src={attempt.src}
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-            sandbox="allow-scripts allow-same-origin allow-presentation"
-            onError={() => setStatus("error")}
-          />
-          {status === "loading" && <span className="player-loading" role="status">{t("media.loadingPlayer")}</span>}
-        </>
-      )}
-      {status === "ready" && onRevealControls && <>
-        <div className="player-touch-reveal" aria-hidden="true" onPointerUp={onRevealControls} />
-        <div className="player-seek-zone player-seek-zone--left" aria-hidden="true" onPointerUp={() => handleSideTap("left")} />
-        <div className="player-seek-zone player-seek-zone--right" aria-hidden="true" onPointerUp={() => handleSideTap("right")} />
-      </>}
-      {seekNotice && <span className="player-seek-notice" role="status">{seekNotice}</span>}
-    </div>
+    <iframe
+      ref={frame}
+      key={attempt.number}
+      className="cinesrc-player"
+      title={media.title}
+      src={attempt.src}
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+      sandbox="allow-scripts allow-same-origin allow-presentation"
+    />
   );
 };
 
-const EpisodePlayer = ({ media, seasons, initialPlayback }: {
+interface ScreenProps {
+  media: WatchMedia;
+  playback?: PlaybackPosition;
+  frameKey?: number;
+  subtitle?: string;
+  /** Shown in place of the video when there is nothing to play. */
+  problem?: ReactNode;
+  onEpisodeChange?: (selection: EpisodeSelection, internal: boolean) => void;
+  onClose: () => void;
+}
+
+const PlayerScreen = ({
+  media, playback, frameKey = 0, subtitle, problem, onEpisodeChange, onClose,
+}: ScreenProps) => {
+  const { t } = useTranslation();
+  const screen = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<FrameStatus>("loading");
+  const [shownFrame, setShownFrame] = useState(frameKey);
+
+  if (shownFrame !== frameKey) {
+    setShownFrame(frameKey);
+    setStatus("loading");
+  }
+
+  useEffect(() => {
+    const page = document.getElementById("root");
+    const opener = document.activeElement;
+    const overflow = document.body.style.overflow;
+    if (page) page.inert = true;
+    document.body.style.overflow = "hidden";
+    screen.current?.focus({ preventScroll: true });
+    return () => {
+      if (page) page.inert = false;
+      document.body.style.overflow = overflow;
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    onClose();
+  };
+
+  const backdrop = media.backdrop_path || media.poster_path;
+  const waiting = !problem && status === "loading";
+
+  return createPortal(
+    <div
+      ref={screen}
+      className="player-screen"
+      role="dialog"
+      aria-modal="true"
+      aria-label={[media.title, subtitle].filter(Boolean).join(", ")}
+      tabIndex={-1}
+      onKeyDown={handleKeys}
+    >
+      {problem ?? (playback && (
+        <PlayerFrame
+          key={frameKey}
+          media={media}
+          playback={playback}
+          status={status}
+          onStatus={setStatus}
+          onClose={onClose}
+          onEpisodeChange={onEpisodeChange}
+        />
+      ))}
+      {waiting && (
+        <div className="player-loading">
+          {backdrop && <img src={createImageUrl(backdrop, "w780")} alt="" />}
+          <div>
+            <MovieLoading inline label={t("media.loadingPlayer")} />
+            <p className="player-loading-title">{media.title}</p>
+            {subtitle && <p>{subtitle}</p>}
+          </div>
+        </div>
+      )}
+
+      {/* CineSrc draws its own back arrow in this spot once it has loaded. */}
+      {(waiting || problem || status === "error") && (
+        <button type="button" className="player-back" aria-label={t("media.closePlayer")} title={t("media.closePlayer")} onClick={onClose}>
+          <HiArrowLeft aria-hidden="true" />
+        </button>
+      )}
+    </div>,
+    document.body,
+  );
+};
+
+const EpisodePlayer = ({ media, seasons, initialPlayback, onClose }: {
   media: WatchMedia;
   seasons: ISeason[];
   initialPlayback?: PlaybackPosition;
+  onClose: () => void;
 }) => {
   const { t } = useTranslation();
-  const { player, fullscreen, expanded, toggle } = usePlayerFullscreen();
-  const [controlsVisible, setControlsVisible] = useState(true);
   const [selection, setSelection] = useState(() => {
     if (initialPlayback?.episode && seasons.some((season) => season.season_number === initialPlayback.episode?.season)) {
       return { ...initialPlayback.episode, position: initialPlayback.position, revision: 0 };
@@ -175,54 +257,31 @@ const EpisodePlayer = ({ media, seasons, initialPlayback }: {
 
   const current = { season: selection.season, episode: selectedEpisode?.episode_number ?? selection.episode };
 
-  useEffect(() => {
-    if (!controlsVisible) return;
-    const timer = window.setTimeout(() => setControlsVisible(false), 3000);
-    return () => window.clearTimeout(timer);
-  }, [controlsVisible, fullscreen, selection.revision]);
-
   return (
-    <div ref={player} className={`tv-playback${expanded ? " tv-playback--expanded" : ""}${controlsVisible ? " tv-playback--controls-visible" : ""}`}>
-      {isError && (
-        <StatusMessage message={t("media.episodeError")} onRetry={() => void refetch()} />
-      )}
-      {playback && (
-        <PlayerFrame
-          key={selection.revision}
-          playback={playback}
-          media={media}
-          controlsVisible={controlsVisible}
-          onRevealControls={() => setControlsVisible(true)}
-          onEpisodeChange={(episode, internal) => {
-            if (!internal) return selectEpisode(episode);
-            setPlaying(playback);
-            setSelection((current) => ({ ...current, ...episode, position: 0 }));
-          }}
-        />
-      )}
-      {!isPending && !isError && !playback && <StatusMessage message={t("media.noEpisodes")} />}
-      <EpisodeChooser
-        id={media.id}
-        seasons={seasons}
-        current={current}
-        fullscreen={fullscreen}
-        onFullscreen={() => {
-          setControlsVisible(true);
-          void toggle();
-        }}
-        onSelect={(next) => {
-          if (next.season !== current.season || next.episode !== current.episode || !playback) selectEpisode(next);
-        }}
-      />
-    </div>
+    <PlayerScreen
+      media={media}
+      playback={playback}
+      frameKey={selection.revision}
+      subtitle={selectedEpisode && `${t("media.resumeEpisode", current)} ${selectedEpisode.name}`}
+      problem={!playback && !isPending
+        ? <StatusMessage message={t(isError ? "media.episodeError" : "media.noEpisodes")} onRetry={isError ? () => void refetch() : undefined} />
+        : undefined}
+      onEpisodeChange={(episode, internal) => {
+        if (!internal) return selectEpisode(episode);
+        setPlaying(playback);
+        setSelection((latest) => ({ ...latest, ...episode, position: 0 }));
+      }}
+      onClose={onClose}
+    />
   );
 };
 
-export const MediaPlayer = ({ media, seasons, resume, initialEpisode }: {
+export const MediaPlayer = ({ media, seasons, resume, initialEpisode, onClose }: {
   media: WatchMedia;
   seasons: ISeason[];
   resume: boolean;
   initialEpisode?: EpisodeSelection;
+  onClose: () => void;
 }) => {
   const store = useStore<RootState>();
   // Take the startup position once so recording progress cannot reload the active player.
@@ -233,6 +292,6 @@ export const MediaPlayer = ({ media, seasons, resume, initialEpisode }: {
     : undefined);
 
   return media.media_type === "tv"
-    ? <EpisodePlayer media={media} seasons={seasons} initialPlayback={saved ?? (initialEpisode && { episode: initialEpisode, position: 0 })} />
-    : <PlayerFrame media={media} playback={saved ?? { position: 0 }} />;
+    ? <EpisodePlayer media={media} seasons={seasons} initialPlayback={saved ?? (initialEpisode && { episode: initialEpisode, position: 0 })} onClose={onClose} />
+    : <PlayerScreen media={media} playback={saved ?? { position: 0 }} onClose={onClose} />;
 };

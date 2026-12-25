@@ -1,0 +1,184 @@
+/* Winter look, December to February. Everything hangs on the "winter" class of <html>. */
+:root.winter {
+  --canvas: #eff5fb;
+  --surface: #fff;
+  --raised: #dfe9f4;
+  --border: #c6d6e6;
+  --text: #14233a;
+  --muted: #52647c;
+  --frost: #ffffffb3;
+  --frost-line: #9dbedd;
+}
+:root.winter.dark {
+  --canvas: #0a1424;
+  --surface: #111f35;
+  --raised: #1a2d49;
+  --border: #bcdcff2b;
+  --text: #f4f8fd;
+  --muted: #aebfd4;
+  --frost: #a9d2ff1f;
+  --frost-line: #b9dcff66;
+}
+.winter .snowfall { position: fixed; z-index: 28; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Piles lie over the page but under the header; the pinned ones belong to the header and the tab bar. */
+.snow-piles { position: absolute; z-index: 24; inset: 0 0 auto; height: 0; overflow-x: clip; pointer-events: none; }
+.snow-piles--pinned { position: fixed; z-index: 51; }
+.snow-piles canvas { position: absolute; top: 0; left: 0; max-width: none; }
+.winter .detail-jump { z-index: 26; padding-top: 12px; }
+.winter .site-main .page-section { padding-top: 38px; }
+
+/* Ice along the bottom of the header, with a few warm fairy lights caught in it. */
+.icicles { display: block; width: 100%; height: 64px; }
+.header-ice { position: fixed; z-index: 39; inset: var(--header-height) 0 auto; pointer-events: none; }
+.header-ice::before, .header-ice::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  background:
+    radial-gradient(circle at 31px 6px, #fffaf0 0 1px, #ffcf8a 1.8px, #ffb14d59 3px, #ffb14d1f 8px, transparent 12px),
+    radial-gradient(circle at 142px 8px, #fffaf0 0 1px, #ffcf8a 1.8px, #ffb14d59 3px, #ffb14d1f 8px, transparent 12px);
+  background-size: 226px 24px;
+  animation: glimmer 5s ease-in-out infinite;
+  content: "";
+}
+.header-ice::after { background-position: 84px 0; animation-delay: -2.5s; }
+@keyframes glimmer { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* Santa's hat on the logo: velvet and fur, lit from the left. */
+.winter :is(.brand, .app-loading)::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 70'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='.1' y1='.1' x2='.9' y2='.8'%3E%3Cstop stop-color='%23e8413a'/%3E%3Cstop offset='.45' stop-color='%23b3161a'/%3E%3Cstop offset='1' stop-color='%235f080e'/%3E%3C/linearGradient%3E%3CradialGradient id='f' cx='.35' cy='.25' r='.9'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23e6eaf0'/%3E%3Cstop offset='1' stop-color='%23a9b4c4'/%3E%3C/radialGradient%3E%3Cfilter id='r' x='-.2' y='-.3' width='1.4' height='1.6'%3E%3CfeTurbulence baseFrequency='.28' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3C/filter%3E%3C/defs%3E%3Cpath fill='url(%23v)' d='M10 53C11 30 26 7 47 5c17-1 30 11 34 31-6-7-12-10-18-9 3 8 5 17 5 27z'/%3E%3Cpath fill='%23430509' opacity='.45' d='M63 27c-6-9-14-12-22-11 9 4 15 13 17 37h10c0-10-2-18-5-26z'/%3E%3Cpath fill='none' stroke='%23ff8a7d' stroke-width='2' opacity='.35' d='M18 46c2-15 12-30 27-36'/%3E%3Cg filter='url(%23r)'%3E%3Crect width='68' height='17' x='5' y='47' fill='url(%23f)' rx='8'/%3E%3Ccircle cx='79' cy='40' r='9' fill='url(%23f)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  aspect-ratio: 88 / 70;
+  filter: drop-shadow(0 1px 1.5px #0007);
+  content: "";
+}
+.winter .brand { position: relative; }
+.winter .brand::before { position: absolute; top: -11px; left: 14px; width: 25px; transform: rotate(7deg); transform-origin: 40% 90%; transition: transform 600ms cubic-bezier(.2, .8, .2, 1); }
+.winter .brand:hover::before { transform: translateY(-2px) rotate(-3deg); }
+.winter .app-loading::before { z-index: 1; width: 54px; margin-bottom: -32px; transform: translateX(27px) rotate(7deg); }
+.winter .app-loading--inline::before { width: 38px; transform: translateX(18px) rotate(7deg); }
+
+/* Frosted glass buttons. ":root" outranks the plain button colors. */
+:root.winter .action:is(.action-secondary, .action-on-image) {
+  border-color: var(--frost-line);
+  /* The ferns stay in the corner, clear of the words. */
+  background: linear-gradient(112deg, transparent, var(--clear) 34px) padding-box, var(--frost-ferns, none) 0 0 / 210px 315px no-repeat padding-box, var(--frost);
+  --clear: color-mix(in srgb, var(--surface) 88%, #8fbbe4);
+  box-shadow: inset 0 1px 0 #ffffff59, inset 0 0 16px #cfe6ff2e;
+  backdrop-filter: blur(7px);
+}
+:root.winter .on-dark .action.action-on-image { --clear: #1f3853; border-color: #cfe7ff73; background-color: #24405f8c; }
+:root.winter .action:is(.action-secondary, .action-on-image):hover:not(:disabled) { background-color: color-mix(in srgb, var(--frost) 65%, #8fbbe4 35%); box-shadow: inset 0 1px 0 #ffffff8c, inset 0 0 20px #cfe6ff66; }
+.winter :is(.browse-tabs button:not([aria-pressed="true"]), .genre-tile:not(.genre-tile--surprise)) {
+  border-color: var(--frost-line);
+  background-color: var(--frost);
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+
+/* Frost ferns creep in from the corners of a poster. */
+@media (hover: hover) {
+  .winter .media-card-art::after {
+    position: absolute;
+    inset: 0;
+    background: var(--frost-ferns, none) 0 0 / 100% 100%;
+    clip-path: inset(0);
+    opacity: 0;
+    transition: opacity 900ms ease-out;
+    content: "";
+    pointer-events: none;
+  }
+  .winter .media-card:hover .media-card-art::after { opacity: .95; }
+}
+
+/* Forest */
+.winter-landscape { position: absolute; inset: 0; width: 100%; height: 100%; }
+.winter-landscape, .winter-tree-frame { opacity: 0; transition: opacity 1.2s; }
+.winter-painted { opacity: 1; }
+.winter-edge { position: relative; height: 210px; margin-top: 30px; }
+.winter .site-footer { margin-top: 0; border-top: 0; background: var(--surface); }
+
+/* New Year scene on the home page; it is night there in both themes. */
+.winter-scene { position: relative; overflow-x: clip; isolation: isolate; margin-bottom: 46px; }
+.winter-sky { position: absolute; z-index: -1; inset: 0; background: #0d1930; }
+.winter-sky .icicles { position: absolute; top: calc(100% - 1px); }
+.winter-scene-inner {
+  display: grid;
+  min-height: 370px;
+  grid-template-columns: minmax(0, 1fr) auto 260px;
+  gap: 0 clamp(20px, 4vw, 60px);
+}
+.winter-scene-space { min-height: 416px; }
+.winter-copy { align-self: center; padding-bottom: 66px; text-shadow: 0 1px 12px #0a142499; }
+.winter-copy h2 { font-size: clamp(2.4rem, 4.2vw, 3.7rem); }
+.winter-copy p { max-width: 34ch; margin-block: 10px 16px; color: #dbe7f4; }
+.winter-copy .action { text-shadow: none; }
+
+/* The countdown hangs in dark red glass. */
+.winter-baubles { display: flex; gap: 14px; align-items: flex-start; }
+.winter-bauble { --length: 64px; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite; }
+.winter-bauble::before { display: block; width: 1px; height: var(--length); margin-inline: auto; background: linear-gradient(#d9c79a00, #d9c79ab3); content: ""; }
+.winter-bauble > div {
+  position: relative;
+  display: grid;
+  width: 90px;
+  aspect-ratio: 1;
+  align-content: center;
+  justify-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 26% 15% at 33% 17%, #ffffffc7, #ffffff40 60%, transparent),
+    radial-gradient(ellipse 60% 22% at 58% 93%, #ff9d7a5c, transparent),
+    radial-gradient(circle at 50% 50%, transparent 56%, #ffb0a04d 68%, transparent 71%),
+    radial-gradient(circle at 40% 32%, #c9252a, #8a0d14 45%, #3d0408 82%, #240205);
+  box-shadow: 0 14px 26px -8px #000000a6, 0 0 30px #c61f1f33;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 1px 4px #1c0003d9;
+}
+.winter-bauble > div::before {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 10px;
+  border-radius: 3px 3px 1px 1px;
+  background: repeating-linear-gradient(90deg, #0000 0 1.5px, #3b250866 1.5px 2.5px), linear-gradient(90deg, #5d3f12, #d8b368 38%, #f7e6b4 48%, #a87d33 65%, #4c330e);
+  content: "";
+}
+.winter-bauble strong { font-family: var(--font-display); font-size: 2.7rem; font-weight: 750; font-variant-numeric: tabular-nums; line-height: .9; }
+.winter-bauble span { color: #ffe3dc; font-size: .85rem; font-weight: 600; }
+.winter-bauble:nth-child(2) { --length: 104px; animation-delay: -2.1s; }
+.winter-bauble:nth-child(3) { --length: 48px; animation-delay: -4.4s; }
+.winter-bauble:nth-child(4) { --length: 88px; animation-delay: -5.8s; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
+
+.winter-tree { position: relative; align-self: end; margin-bottom: 16px; border-radius: 16px; }
+/* Its light on the snow. */
+.winter-tree::before { position: absolute; z-index: -1; inset: auto -22% -22px; height: 74px; background: radial-gradient(ellipse at center, #ffc67a8c, #ffb45e33 45%, transparent 70%); content: ""; }
+.winter-tree-frame { position: relative; display: block; aspect-ratio: 270 / 350; }
+.winter-tree-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.winter-tree-frame canvas:not(:first-child) { animation: glimmer 4.4s ease-in-out infinite; }
+.winter-tree-frame canvas:nth-child(3) { animation-delay: -1.5s; }
+.winter-tree-frame canvas:nth-child(4) { animation-delay: -2.9s; }
+@media (hover: hover) {
+  .winter-tree { transition: filter 500ms; }
+  .winter-tree:hover { filter: brightness(1.18); }
+}
+
+@media (max-width: 1023px) {
+  .winter-scene-inner { grid-template-columns: minmax(0, 1fr) clamp(140px, 36vw, 230px); }
+  .winter-baubles { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
+  .winter-copy { padding-block: 34px 66px; }
+}
+@media (max-width: 480px) {
+  .winter-baubles { gap: 8px; }
+  .winter-bauble > div { width: 76px; }
+  .winter-bauble strong { font-size: 2.3rem; }
+  .winter-bauble span { font-size: .78rem; }
+  .winter-bauble:nth-child(odd) { --length: 34px; }
+  .winter-bauble:nth-child(even) { --length: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No snow or fireworks to offer. */
+  .winter-copy :is(p, button) { display: none; }
+  .winter-tree { pointer-events: none; }
+}

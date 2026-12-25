@@ -1,5 +1,4 @@
 import { memo } from "react";
-import logo from "@/shared/assets/logo.svg";
 import { Link, NavLink } from "react-router-dom";
 import { MdDarkMode, MdLightMode } from "react-icons/md";
 import {
@@ -8,9 +7,10 @@ import {
 } from "react-icons/hi2";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "@/app/store";
-import { Dropdown, type MenuProps } from "antd";
-import { AppSelect } from "@/shared/ui";
-import { logout } from "@/features/auth";
+import { AppSelect, LogoMark } from "@/shared/ui";
+import { useSurprise } from "@/entities/movie/model/useSurprise";
+import { FaDice } from "react-icons/fa";
+import { logout } from "@/features/auth/model/authSlice";
 import { HeaderSearch } from "@/features/search-movie/ui/HeaderSearch";
 import { useTranslation } from "react-i18next";
 
@@ -22,16 +22,12 @@ const catalogLinks = [
   { to: "/my-list", label: "myList", icon: HiOutlineBookmark },
 ];
 
-export const Header = memo(({ isDark, onToggleTheme }: { isDark: boolean; onToggleTheme: () => void }) => {
+export const Header = memo(({ isDark, isLoading, onToggleTheme }: { isDark: boolean; isLoading: boolean; onToggleTheme: () => void }) => {
   const { t, i18n } = useTranslation();
   const user = useSelector((state: RootState) => state.auth.user);
   const dispatch = useDispatch();
 
-  const accountItems: MenuProps["items"] = [
-    { key: "account", label: user?.name || user?.email, disabled: true },
-    { key: "logout", label: t("header.nav.logout"), onClick: () => dispatch(logout()) },
-  ];
-
+  const { surprise, pending } = useSurprise();
   const themeLabel = t(isDark ? "header.nav.light" : "header.nav.dark");
   const renderNav = (className: string) => catalogLinks.map(({ to, label, icon: Icon }) => (
     <NavLink key={to} to={to} end={to === "/"} className={className}>
@@ -44,25 +40,27 @@ export const Header = memo(({ isDark, onToggleTheme }: { isDark: boolean; onTogg
     <>
     <header className="site-header">
       <div className="container header-inner">
-        <Link to="/" aria-label={t("header.nav.main")} className="shrink-0">
-          <img src={logo} alt="" className="header-logo w-[88px] sm:w-[108px]" />
+        <Link to="/" aria-label="MovieTime" className="brand">
+          <LogoMark beating={isLoading} /><span>MovieTime</span>
         </Link>
 
         <nav className="main-navigation hidden lg:flex" aria-label={t("header.nav.navigation")}>
           {renderNav("header-link")}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
+        <div className="header-tools">
           <HeaderSearch />
-          <button type="button" className="header-icon" aria-label={themeLabel} title={themeLabel} onClick={onToggleTheme}>
-            {isDark ? <MdLightMode aria-hidden="true" /> : <MdDarkMode aria-hidden="true" />}
+          <button type="button" className="header-icon header-surprise" aria-label={t("home.surprise")} title={t("home.surprise")} disabled={pending} onClick={() => void surprise()}>
+            <FaDice className={pending ? "is-rolling" : ""} aria-hidden="true" />
+          </button>
+          <button type="button" className="header-icon header-theme" aria-label={themeLabel} title={themeLabel} onClick={onToggleTheme}>
+            {isDark ? <MdLightMode key="light" aria-hidden="true" /> : <MdDarkMode key="dark" aria-hidden="true" />}
           </button>
           <AppSelect<string>
             className="header-language"
             aria-label={t("header.nav.language")}
             value={i18n.resolvedLanguage || "en"}
             onChange={(language) => void i18n.changeLanguage(language)}
-            popupMatchSelectWidth={112}
             options={[
               { value: "en", label: "EN" },
               { value: "ru", label: "RU" },
@@ -70,13 +68,17 @@ export const Header = memo(({ isDark, onToggleTheme }: { isDark: boolean; onTogg
             ]}
           />
           {user ? (
-            <Dropdown menu={{ items: accountItems }} trigger={["click"]} placement="bottomRight">
-              <button type="button" className="header-icon overflow-hidden" aria-label={t("header.nav.account")}>
+            <>
+              <button type="button" className="header-icon overflow-hidden" popoverTarget="account-menu" aria-label={t("header.nav.account")}>
                 {user.picture
                   ? <img className="size-full rounded-full object-cover" src={user.picture} alt="" referrerPolicy="no-referrer" />
                   : <HiOutlineUserCircle aria-hidden="true" />}
               </button>
-            </Dropdown>
+              <div id="account-menu" className="account-menu" popover="auto">
+                <p className="muted">{user.name || user.email}</p>
+                <button type="button" onClick={() => dispatch(logout())}>{t("header.nav.logout")}</button>
+              </div>
+            </>
           ) : (
             <Link to="/login" className="action action-primary header-login">{t("header.nav.login")}</Link>
           )}

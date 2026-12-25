@@ -1,12 +1,14 @@
-import { createImageUrl, getReleaseYear } from "@/shared/utils";
-import { memo, type FC } from "react";
+import { createImageSrcSet, createImageUrl, getReleaseYear } from "@/shared/utils";
+import { memo, type FC, type SyntheticEvent } from "react";
 import { getMediaPath, type IMovie } from "../model/types";
 import { Link } from "react-router-dom";
-import { FaBookmark, FaRegBookmark, FaStar } from "react-icons/fa";
+import { FaBookmark, FaPlay, FaRegBookmark, FaStar } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import type { AppDispatch, RootState } from "@/app/store";
 import { toggleBookmark } from "../model/bookmarkSlice";
+import { useImdbRating } from "../model/useMovie";
+import { useInView } from "@/shared/hooks/useInView";
 
 interface Props {
   movie?: IMovie;
@@ -14,6 +16,10 @@ interface Props {
   credit?: string;
   loading?: boolean;
   landscape?: boolean;
+  /** Position in a chart, shown as a large number beside the poster. */
+  rank?: number;
+  /** Set for cards visible on arrival, so their artwork is not deferred. */
+  eager?: boolean;
 }
 
 export const SaveTitleButton = ({ movie, hero = false }: { movie: IMovie; hero?: boolean }) => {
@@ -33,62 +39,76 @@ export const SaveTitleButton = ({ movie, hero = false }: { movie: IMovie; hero?:
       aria-pressed={isSaved}
       className={hero
         ? "action action-on-image hero-save"
-        : `absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-md border border-white/20 text-white transition-colors ${isSaved ? "bg-py" : "bg-black/70 hover:bg-black"}`}
+        : "media-card-save"}
     >
       {isSaved ? <FaBookmark aria-hidden="true" /> : <FaRegBookmark aria-hidden="true" />}
     </button>
   );
 };
 
-export const MovieCard: FC<Props> = memo(({ movie, genre, credit, loading = false, landscape = false }) => {
+/** The IMDb score, looked up once the card is on screen. The TMDB score stands in until then. */
+const CardScore = ({ movie }: { movie: IMovie }) => {
+  const { ref, inView } = useInView<HTMLSpanElement>("0px");
+  const { data: rating } = useImdbRating(movie.id, movie.media_type, inView);
+  if (rating) return <span className="media-card-score"><span className="imdb-mark">IMDb</span>{rating.toFixed(1)}</span>;
+  return (
+    <span ref={ref} className={movie.vote_count > 0 ? "media-card-score" : "media-card-score media-card-score--none"}>
+      <FaStar className="star" aria-hidden="true" />{movie.vote_average.toFixed(1)}
+    </span>
+  );
+};
+
+const showArtwork = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.dataset.loaded = ""; };
+
+/** A ticket: the poster on top, and a stub below that tears loose under the pointer. */
+export const MovieCard: FC<Props> = memo(({ movie, genre, credit, loading = false, landscape = false, rank, eager = false }) => {
   const { t } = useTranslation();
-  const aspect = landscape ? "aspect-video" : "aspect-[2/3]";
+  const artClass = `media-card-art${landscape ? " media-card-art--wide" : ""}`;
 
   if (loading) {
     return (
-      <div className="media-card motion-safe:animate-pulse" aria-hidden="true">
-        <div className={`${aspect} bg-black/10 dark:bg-white/8`} />
-        <div className="media-card-copy space-y-3">
-          <div className="h-4 w-3/4 rounded bg-black/10 dark:bg-white/10" />
-          <div className="h-3 w-1/2 rounded bg-black/10 dark:bg-white/10" />
-        </div>
+      <div className="media-card media-card--loading" aria-hidden="true">
+        <div className={artClass} />
+        <div className="media-card-stub"><span /><span /></div>
       </div>
     );
   }
 
   if (!movie) return null;
+  const path = getMediaPath(movie);
   const year = getReleaseYear(movie.release_date);
-  const artwork = landscape && movie.backdrop_path
-    ? createImageUrl(movie.backdrop_path, "w780")
-    : createImageUrl(movie.poster_path, "w500");
+  const wide = landscape && !!movie.backdrop_path;
+  const image = wide ? movie.backdrop_path : movie.poster_path;
+  const label = landscape || !genre ? t(movie.media_type === "tv" ? "media.series" : "media.movie") : genre;
 
-  return (
-    <article className="media-card group relative">
-      <Link to={getMediaPath(movie)} className="block rounded-[15px] focus-visible:outline-offset-[-3px]">
-        <div className={`relative ${aspect} overflow-hidden bg-black/10 dark:bg-white/5`}>
+  const card = (
+    <article className="media-card">
+      <Link to={path}>
+        <div className={artClass}>
           <img
-            className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
-            src={artwork}
+            src={createImageUrl(image, wide ? "w300" : "w342")}
+            srcSet={createImageSrcSet(image, wide ? [300, 780] : [185, 342, 500])}
+            sizes={landscape ? "(max-width: 580px) 60vw, 300px" : "(max-width: 580px) 42vw, 210px"}
             alt=""
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
             decoding="async"
+            onLoad={showArtwork}
+            onError={showArtwork}
           />
-          {movie.vote_count > 0 && (
-            <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-md bg-black/80 px-2 py-1 text-xs font-semibold text-white">
-              <FaStar className="text-amber-300" aria-hidden="true" />
-              {movie.vote_average.toFixed(1)}
-            </span>
-          )}
+          <CardScore movie={movie} />
         </div>
-        <div className="media-card-copy">
+        <div className="media-card-stub">
           <h3 className="media-card-title" title={movie.title}>{movie.title}</h3>
-          <p className="muted mt-1.5 truncate text-xs">
-            {[year, (landscape || !genre) ? t(movie.media_type === "tv" ? "media.series" : "media.movie") : genre].filter(Boolean).join(" · ")}
-          </p>
-          {credit && <p className="muted mt-1 truncate text-xs" title={credit}>{credit}</p>}
+          <p className="media-card-meta">{year && <span>{year}</span>}<span>{label}</span></p>
+          {credit && <p className="muted truncate text-sm" title={credit}>{credit}</p>}
         </div>
+      </Link>
+      <Link className={`media-card-play${landscape ? " media-card-play--wide" : ""}`} to={`${path}?play=1`} aria-label={t("detail.playNow", { title: movie.title })}>
+        <FaPlay aria-hidden="true" />
       </Link>
       <SaveTitleButton movie={movie} />
     </article>
   );
+
+  return rank ? <div className="ranked-card"><span aria-hidden="true">{rank}</span>{card}</div> : card;
 });

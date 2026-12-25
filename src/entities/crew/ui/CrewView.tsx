@@ -23,9 +23,9 @@ export const CrewView = memo(({ person }: { person: IPerson }) => {
           fetchPriority="high"
         />
         <div className="person-copy">
-          {department && <p className="muted text-sm font-semibold">{t(`people.department.${department}`, { defaultValue: department })}</p>}
           <h1 id="person-name" className="page-title">{person.name}</h1>
           <div className="person-facts">
+            {department && <span>{t(`people.department.${department}`, { defaultValue: department })}</span>}
             {person.birthday && (
               <span><HiOutlineCalendarDays aria-hidden="true" /> {formatDate(person.birthday)}{person.deathday && ` – ${formatDate(person.deathday)}`}</span>
             )}
@@ -33,9 +33,9 @@ export const CrewView = memo(({ person }: { person: IPerson }) => {
           </div>
 
           {person.biography && (
-            <div className="mt-5">
-              <h2 className="mb-2 text-lg font-semibold">{t("people.biography")}</h2>
-              <p className={`person-biography ${!expanded && person.biography.length > 425 ? "line-clamp-4" : ""}`} id="person-biography">
+            <div className="mt-4">
+              <h2 className="mb-1 text-2xl">{t("people.biography")}</h2>
+              <p className={`person-biography ${!expanded && person.biography.length > 425 ? "line-clamp-5" : ""}`} id="person-biography">
                 {person.biography}
               </p>
               {person.biography.length > 425 && (

@@ -91,10 +91,12 @@ export const HorizontalRail = ({ children, count, label, loadingMore, onLoadMore
 type MovieRailProps = Omit<HorizontalRailProps, "children" | "count"> & {
   movies?: IMovie[];
   loading: boolean;
+  landscape?: boolean;
+  ranked?: boolean;
 };
 
-export const MovieRail = ({ movies, loading, ...rail }: MovieRailProps) => (
+export const MovieRail = ({ movies, loading, landscape, ranked, ...rail }: MovieRailProps) => (
   <HorizontalRail {...rail} count={loading ? -1 : movies?.length ?? 0}>
-    <MovieList movies={movies} loading={loading} horizontal />
+    <MovieList movies={movies} loading={loading} landscape={landscape} ranked={ranked} horizontal />
   </HorizontalRail>
 );

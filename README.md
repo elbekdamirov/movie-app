@@ -1,8 +1,24 @@
-# React + TypeScript + Vite
+# MovieTime
 
-## Optional IMDb ratings
+Browse movies and TV shows, watch trailers, and keep a list of what to see next. Built with React, TypeScript, and Vite.
 
-To display numeric IMDb ratings on movie and TV detail pages, request a free [OMDb key](https://www.omdbapi.com/apikey.aspx), set `VITE_OMDB_API_KEY` in `.env.local`, and restart Vite. OMDb limits free keys to 1,000 daily requests. Vite includes this key in the browser bundle, so leave it unset in public builds if you need to keep it private.
+## IMDb ratings
+
+Cards and detail pages show IMDb scores from [Cinemeta](https://v3-cinemeta.strem.io), a public catalogue that needs no key. Titles without a score there show the TMDB score.
+
+To use OMDb instead, request a free [OMDb key](https://www.omdbapi.com/apikey.aspx), set `VITE_OMDB_API_KEY` in `.env.local`, and restart Vite. OMDb limits free keys to 1,000 daily requests, and every card uses one. Vite includes this key in the browser bundle, so leave it unset in public builds if you need to keep it private.
+
+Episode scores come from [imdb-episode-dataset](https://github.com/ya0903/imdb-episode-dataset), built daily from IMDb's data files for the 10,000 series with the most votes. IMDb licenses that data for non-commercial use. Other series show TMDB scores.
+
+### Rotten Tomatoes, Metacritic, Letterboxd and Trakt
+
+These come from [MDBList](https://mdblist.com) and show only on the local dev server. Put the key in `.env.local`, which git ignores:
+
+```
+MDBLIST_API_KEY=your_key
+```
+
+The free plan allows 1,000 requests a day and covers personal use only. When the limit is reached, the scores are left out until the next day. [Showing them on a public site](https://docs.mdblist.com/docs/api_usage) needs MDBList's VIP 20 plan and a server that holds the key.
 
 Detail pages use TMDB for viewer scores and age certifications. When TMDB has an IMDb ID for the title, they also link to IMDb and its Parents Guide.
 

@@ -14,7 +14,8 @@
       "navigation": "Asosiy menyu",
       "language": "Til",
       "account": "Hisob",
-      "awards": "Mukofotlar"
+      "awards": "Mukofotlar",
+      "backToTop": "Yuqoriga qaytish"
     }
   },
   "footer": {
@@ -76,7 +77,8 @@
     }
   },
   "movie_year_sort": {
-    "title": "Yil bo‘yicha filter"
+    "title": "Yil bo‘yicha filter",
+    "any": "Istalgan yil"
   },
   "FilterGenre": "Janr bo‘yicha filter",
   "All": "Barchasi",
@@ -134,7 +136,8 @@
     "upcoming": "Tez orada chiqadigan filmlar",
     "previousTitles": "«{{title}}» bo‘limidagi oldingi filmlar",
     "nextTitles": "«{{title}}» bo‘limidagi keyingi filmlar",
-    "noTitles": "Ko‘rsatish uchun filmlar yo‘q."
+    "noTitles": "Ko‘rsatish uchun filmlar yo‘q.",
+    "manyResults": "{{number}} dan ortiq natija"
   },
   "media": {
     "series": "Serial",
@@ -167,7 +170,7 @@
     "seasonShort": "F{{number}}",
     "episodeShort": "Q{{number}}",
     "episodeRatings": "Qismlar reytingi",
-    "episodeRatingsSource": "TMDB baholari, 10 ballik tizimda",
+    "episodeRatingsSource": "TMDB baholari, 10 ballik tizimda. Qismni ko‘rish uchun bahoni bosing.",
     "episodeRatingsError": "Ayrim fasllarning reytingini yuklab bo‘lmadi.",
     "episodeScore": "10 balldan {{rating}}",
     "unratedEpisode": "Baholanmagan",
@@ -191,7 +194,9 @@
     "readLess": "Yig‘ish",
     "moreLikeThis": "O‘xshash filmlar va seriallar",
     "parentsGuide": "Ota-onalar uchun qo‘llanma",
-    "ageRating": "Yosh reytingi"
+    "ageRating": "Yosh reytingi",
+    "episodeRatingsImdb": "IMDb baholari, 10 ballik tizimda. Qismni ko‘rish uchun bahoni bosing.",
+    "allEpisodes": "Barcha {{number}} ta qismni ko‘rsatish"
   },
   "auth": {
     "title": "Kirish",
@@ -250,5 +255,80 @@
     },
     "year": "Mukofot yili",
     "loadError": "Mukofotlar arxivini yuklab bo‘lmadi."
+  },
+  "pagination": {
+    "limit": "Bu ro‘yxat uchun ko‘rsata oladigan oxirgi sahifa. Boshqa nomlarni ko‘rish uchun janr yoki yilni tanlang."
+  },
+  "galleryView": {
+    "open": "{{number}}-rasmni ochish",
+    "close": "Galereyani yopish",
+    "previous": "Oldingi rasm",
+    "next": "Keyingi rasm"
+  },
+  "notFound": {
+    "title": "Bunday sahifa yo‘q",
+    "text": "Havola eskirgan yoki xato yozilgan bo‘lishi mumkin. Filmni qidiring yoki bosh sahifadan boshlang.",
+    "home": "Bosh sahifaga o‘tish"
+  },
+  "home": {
+    "top10": "Hafta top-10 taligi",
+    "christmas": "Rojdestvo filmlari",
+    "because": "Siz «{{title}}»ni tanlaganingiz uchun",
+    "onAir": "Shu haftadagi yangi qismlar",
+    "topRatedTv": "Yuqori reytingli seriallar",
+    "people": "Mashhur insonlar",
+    "genres": "Janrlar",
+    "surprise": "Tasodifiy tanlov",
+    "classics": "80- va 90-yillar sevimlilari",
+    "korean": "Koreys dramalari",
+    "anime": "Anime",
+    "seeAll": "Hammasini ko‘rish"
+  },
+  "hero": {
+    "pause": "Slayd-shouni to‘xtatish",
+    "play": "Slayd-shouni davom ettirish",
+    "show": "«{{title}}»ni ko‘rsatish"
+  },
+  "detail": {
+    "directedBy": "Rejissyor",
+    "createdBy": "Mualliflar",
+    "starring": "Rollarda",
+    "share": "Ulashish",
+    "copied": "Havola nusxalandi",
+    "aboutMovie": "Film haqida",
+    "aboutSeries": "Serial haqida",
+    "whereToWatch": "Qayerda ko‘rish mumkin",
+    "stream": "Obuna orqali",
+    "free": "Bepul",
+    "rent": "Ijara",
+    "buy": "Sotib olish",
+    "noProviders": "{{country}} uchun xizmatlar ko‘rsatilmagan.",
+    "justwatch": "{{country}}. Mavjudlik ma’lumotlari: JustWatch.",
+    "release": "Chiqqan sana",
+    "firstAired": "Birinchi namoyish",
+    "revenue": "Kassa tushumi",
+    "people": "Aktyorlar, jamoa va sharhlar",
+    "watchEpisode": "{{episode}}ni ko‘rish",
+    "resumeAt": "{{time}} dan davom etish",
+    "resumeEpisode": "{{episode}}ni davom ettirish",
+    "jump": "Ushbu sahifada",
+    "playNow": "«{{title}}»ni ko‘rish",
+    "links": "Batafsil",
+    "closeTrailer": "Treylerni yopish",
+    "startOver": "Boshidan boshlash"
+  },
+  "winter": {
+    "waiting": "Yangi {{year}} yil yaqin",
+    "happy": "Yangi {{year}} yilingiz bilan!",
+    "cozy": "Tashqarida qor, uyda kino",
+    "hint": "Mushak otish uchun archani bosing.",
+    "fireworks": "Mushak otish",
+    "stopSnow": "Qorni to‘xtatish",
+    "startSnow": "Qor yog‘dirish",
+    "days_one": "kun",
+    "days_other": "kun",
+    "hours": "soat",
+    "minutes": "daq",
+    "seconds": "son"
   }
 }

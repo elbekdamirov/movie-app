@@ -1,5 +1,5 @@
 export {
-  getAwardCategoryKey, getAwardPersonPath, getAwardTitlePath, getPersonAwards,
-  type AwardCeremony, type AwardCeremonyType,
+  getAwardCategoryKey, getAwardPersonPath, getAwardTitlePath, getPersonAwards, isLeadAward,
+  type AwardCeremony, type AwardCeremonyType, type AwardWinner,
 } from "./model/awards";
-export { useEmmyHistory, useOscarHistory } from "./model/useAwardHistory";
+export { useAwardPicture, useEmmyHistory, useOscarHistory } from "./model/useAwardHistory";

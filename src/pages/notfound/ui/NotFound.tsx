@@ -1,34 +1,19 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
+import { LogoMark } from "@/shared/ui";
 import { Link } from "react-router-dom";
-import logo from "@/shared/assets/logo2.svg";
 
 export const NotFound = memo(() => {
+  const { t } = useTranslation();
+
   return (
-    <div className="h-[80vh] flex flex-col items-center justify-center text-center space-y-6">
-      <div className="relative w-64 h-64">
-        <img src={logo} alt="logo" className="w-full h-full opacity-90" />
-
-        <span
-          className="absolute inset-0 flex items-center justify-center text-7xl font-extrabold text-white tracking-[40px] animate-pulse"
-          style={{
-            textShadow:
-              "0 0 20px rgba(255,0,0,0.8), 0 0 40px rgba(255,0,0,0.6)",
-          }}
-        >
-          404
-        </span>
+    <section className="container login-page">
+      <div className="login-card">
+        <LogoMark />
+        <h1>{t("notFound.title")}</h1>
+        <p className="muted mt-3">{t("notFound.text")}</p>
+        <Link to="/" className="action action-primary mt-5">{t("notFound.home")}</Link>
       </div>
-
-      <p className="text-lg text-gray-600 dark:text-gray-300">
-        Oops! Page not found
-      </p>
-
-      <Link
-        to="/"
-        className="action action-primary"
-      >
-        Go Home
-      </Link>
-    </div>
+    </section>
   );
 });

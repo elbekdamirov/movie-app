@@ -1,5 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchCrewById, fetchCrewCreditsById } from "../api/fetchApi";
+import { fetchCrewById, fetchCrewCreditsById, fetchPopularPeople } from "../api/fetchApi";
+
+export const usePopularPeople = (enabled: boolean) => useQuery({
+  queryKey: ["crewKey", "popular"],
+  queryFn: ({ signal }) => fetchPopularPeople(signal),
+  enabled,
+  retry: 1,
+  staleTime: 1000 * 60 * 30,
+});
 
 export const useCrew = () => {
   const getCrewById = (id: string) =>

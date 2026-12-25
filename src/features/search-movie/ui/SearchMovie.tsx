@@ -1,12 +1,11 @@
 import { memo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useSearchMovie } from "../model/useSearchMovie";
+import { useSearchPages } from "../model/useSearchMovie";
 import { getSearchFilter } from "../model/searchLocation";
 import type { SearchFilter } from "../api/fetchApi";
 import { MovieList } from "@/widgets/movie-list";
-import { MoviePagination } from "@/features/movie-pagination";
+import { InfiniteScroll } from "@/features/movie-pagination";
 import { PersonCard } from "@/entities/crew";
-import { MAX_TMDB_PAGE } from "@/entities/movie";
 import { FilterTabs, StatusMessage } from "@/shared/ui";
 import { useTranslation } from "react-i18next";
 
@@ -21,10 +20,9 @@ export const SearchMovie = memo(() => {
   const [params, setParams] = useSearchParams();
   const query = params.get("q")?.trim() ?? "";
   const type = getSearchFilter(params.get("type"));
-  const rawPage = Number(params.get("page"));
-  const page = Number.isInteger(rawPage) ? Math.max(1, Math.min(rawPage, MAX_TMDB_PAGE)) : 1;
-  const { getMovieBySearch } = useSearchMovie();
-  const { data, isPending, isError, refetch } = getMovieBySearch({ query, page, type }, !!query);
+  const {
+    data, isPending, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError,
+  } = useSearchPages({ query, type }, !!query);
   const { t } = useTranslation();
 
   const changeType = (filter: SearchFilter) => {
@@ -59,11 +57,11 @@ export const SearchMovie = memo(() => {
         <StatusMessage message={t("search.startTyping")} />
       ) : isPending ? (
         <MovieList loading landscape />
-      ) : isError ? (
+      ) : !data ? (
         <StatusMessage message={t("search.loadError")} onRetry={() => void refetch()} />
       ) : (
         <>
-          {titles.length > 0 && <MovieList movies={titles} loading={false} landscape />}
+          {titles.length > 0 && <MovieList movies={titles} loading={false} loadingMore={isFetchingNextPage} landscape />}
           {people.length > 0 && (
             <section className={titles.length > 0 ? "mt-8" : undefined} aria-label={t("search.people")}>
               {titles.length > 0 && <div className="container section-heading"><h2>{t("search.people")}</h2></div>}
@@ -73,7 +71,13 @@ export const SearchMovie = memo(() => {
             </section>
           )}
           {!data.results.length && <StatusMessage message={t("search.noResults", { query })} />}
-          <MoviePagination page={page} total_pages={data.total_pages} />
+          <InfiniteScroll
+            hasNextPage={hasNextPage}
+            isFetching={isFetchingNextPage}
+            isError={isFetchNextPageError}
+            limited={data.limited}
+            onLoadMore={fetchNextPage}
+          />
         </>
       )}
     </div>

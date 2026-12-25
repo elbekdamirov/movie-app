@@ -1,2 +1,2 @@
 
-export * from "./ui/MoviePagination"
+export * from "./ui/InfiniteScroll"

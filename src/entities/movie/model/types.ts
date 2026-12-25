@@ -1,5 +1,26 @@
 export type MediaType = "movie" | "tv";
-export type HomeMovieFeed = "now_playing" | "top_rated" | "upcoming";
+
+/** A paged TMDB list. `type` says what untyped results are. */
+export interface Feed {
+  path: string;
+  type?: MediaType;
+  params?: Record<string, string | number>;
+}
+
+interface IProvider {
+  provider_id: number;
+  provider_name: string;
+  logo_path: string | null;
+}
+
+export interface IWatchProviders {
+  link: string;
+  flatrate?: IProvider[];
+  free?: IProvider[];
+  ads?: IProvider[];
+  rent?: IProvider[];
+  buy?: IProvider[];
+}
 
 interface MediaFields {
   adult?: boolean;
@@ -54,6 +75,9 @@ export interface IMovieDetail extends MediaFields {
   status: string;
   runtime?: number | null;
   budget?: number;
+  revenue?: number;
+  created_by?: { id: number; name: string }[];
+  "watch/providers"?: { results: Record<string, IWatchProviders> };
   belongs_to_collection?: { id: number } | null;
   imdb_id?: string | null;
   external_ids?: { imdb_id: string | null };
@@ -121,7 +145,10 @@ export interface IGenre {
   name: string;
 }
 
+/** TMDB refuses pages past this one, however many a list has. */
 export const MAX_TMDB_PAGE = 500;
+/** TMDB stops counting here and reports one more, so a higher total only means "more than this". */
+export const MAX_TMDB_COUNT = 20000;
 
 export const normalizeTvSeries = (series: ITvSeries): IMovie => ({
   ...series,

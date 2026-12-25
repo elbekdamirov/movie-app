@@ -7,9 +7,13 @@ export const getImdbId = (movie: IMovieDetail) => {
   return id && /^tt\d+$/.test(id) ? id : undefined;
 };
 
-export const getAgeCertification = (movie: IMovieDetail, locale = "en") => {
+export const getRegion = (locale = "en") => {
   const [language, region] = locale.split("-");
-  const preferred = region?.toUpperCase() || languageRegions[language] || "US";
+  return region?.toUpperCase() || languageRegions[language] || "US";
+};
+
+export const getAgeCertification = (movie: IMovieDetail, locale = "en") => {
+  const preferred = getRegion(locale);
 
   const certifications = movie.content_ratings
     ? movie.content_ratings.results.map((item) => ({ country: item.iso_3166_1, rating: item.rating?.trim() }))

@@ -2,12 +2,12 @@ import { CrewView, getFilmography, useCrew } from "@/entities/crew";
 import { getAwardCategoryKey, getAwardTitlePath, getPersonAwards, useOscarHistory } from "@/entities/award";
 import { FilterTabs, StatusMessage } from "@/shared/ui";
 import { MovieList } from "@/widgets/movie-list";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 type CreditFilter = "all" | "movie" | "tv";
-const pageSize = 8;
+const pageSize = 12;
 
 const PersonDetail = ({ id }: { id: string }) => {
   const { t } = useTranslation();
@@ -22,7 +22,12 @@ const PersonDetail = ({ id }: { id: string }) => {
     (isCast ? credits.data?.cast : credits.data?.crew) ?? [],
   ), [credits.data, isCast]);
 
-  if (person.isPending) return <StatusMessage message={t("catalog.loading")} />;
+  const name = person.data?.name;
+  useEffect(() => {
+    if (name) document.title = `${name} | MovieTime`;
+  }, [name]);
+
+  if (person.isPending) return <StatusMessage message={t("catalog.loading")} loading />;
   if (person.isError || !person.data) {
     return <StatusMessage message={t("people.notFound")} onRetry={() => void person.refetch()} />;
   }
@@ -58,8 +63,8 @@ const PersonDetail = ({ id }: { id: string }) => {
         </section>
       )}
 
-      <section className="mt-10" aria-labelledby="filmography">
-        <div className="container mb-5">
+      <section className="mt-7" aria-labelledby="filmography">
+        <div className="container mb-4">
           <div className="section-heading flex-wrap">
             <h2 id="filmography">{t(credits.data && !isCast ? "people.workedOn" : "people.appearedIn")}</h2>
             {filmography.length > 0 && <p className="muted text-sm">{t("people.featuredOrder")}</p>}
@@ -73,9 +78,9 @@ const PersonDetail = ({ id }: { id: string }) => {
                 setLimit(pageSize);
               }}
               options={[
-                { value: "all", label: `${t("All")} · ${filmography.length}` },
-                { value: "movie", label: `${t("header.nav.movies")} · ${movieCount}` },
-                { value: "tv", label: `${t("header.nav.series")} · ${tvCount}` },
+                { value: "all", label: `${t("All")} (${filmography.length})` },
+                { value: "movie", label: `${t("header.nav.movies")} (${movieCount})` },
+                { value: "tv", label: `${t("header.nav.series")} (${tvCount})` },
               ]}
             />
           )}

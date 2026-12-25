@@ -3,7 +3,7 @@ import { getTrailerUrl } from "../model/trailer";
 import { rankRecommendations } from "../model/recommendations";
 import { normalizeTvSeries } from "../model/types";
 import type {
-  HomeMovieFeed, IEpisode, IGenre, IMovie, IMovieDetail, IMovieInfo, IMovieParams,
+  Feed, IEpisode, IGenre, IMovie, IMovieDetail, IMovieInfo, IMovieParams,
   IPagedResponse, ITvDetail, ITvSeries, MediaType,
 } from "../model/types";
 
@@ -16,16 +16,26 @@ export const fetchMovies = async (params: IMovieParams, type: MediaType, signal:
   return data;
 };
 
-export const fetchHomeMovies = async (feed: HomeMovieFeed, page: number, signal: AbortSignal) => {
-  const { data } = await api.get<IPagedResponse<IMovie>>(`/movie/${feed}`, { params: { page }, signal });
-  return data;
+export const fetchFeed = async (feed: Feed, page: number, signal?: AbortSignal): Promise<IPagedResponse<IMovie>> => {
+  const { data } = await api.get<IPagedResponse<(IMovie | ITvSeries) & { media_type?: string }>>(feed.path, {
+    params: { ...feed.params, page },
+    signal,
+  });
+  return {
+    ...data,
+    results: data.results.flatMap((item) => {
+      const type = item.media_type ?? feed.type ?? "movie";
+      if (type === "tv") return [normalizeTvSeries(item as ITvSeries)];
+      return type === "movie" ? [{ ...item, media_type: "movie" } as IMovie] : [];
+    }),
+  };
 };
 
 export const fetchMovieById = async (id: string, type: MediaType, signal: AbortSignal) => {
   const config = {
     signal,
     params: {
-      append_to_response: type === "tv" ? "videos,external_ids,content_ratings" : "videos,release_dates",
+      append_to_response: type === "tv" ? "videos,external_ids,content_ratings,watch/providers" : "videos,release_dates,watch/providers",
       include_video_language: "en,null",
     },
   };
